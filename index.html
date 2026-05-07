@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Music Under the Tree</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --paper: #f4f0e7;
+      --ink: #121611;
+      --green: #243514;
+      --muted: #616a5a;
+      --line: rgba(18, 22, 17, 0.18);
+      --shadow: rgba(0, 0, 0, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+     font-family: "Hahmlet", serif;
+      color: var(--ink);
+      background: #13200f;
+      overflow-x: hidden;
+    }
+
+    .field {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 44px 18px;
+      background:
+        linear-gradient(rgba(20, 34, 15, 0.04), rgba(20, 34, 15, 0.26)),
+        url("tree-bg.jpg") center / cover no-repeat;
+      isolation: isolate;
+    }
+
+    .field::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.3'/%3E%3C/svg%3E");
+      opacity: 0.12;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      z-index: -1;
+    }
+
+    .paper {
+      position: relative;
+      z-index: 2;
+      width: min(516px, 94vw);
+      min-height: auto;
+      padding: clamp(30px, 4vw, 46px);
+      background:
+        linear-gradient(rgba(255,255,255,0.12), rgba(255,255,255,0.04)),
+        var(--paper);
+      box-shadow: 0 28px 80px var(--shadow);
+      border: 1px solid rgba(255,255,255,0.45);
+    }
+
+    .paper::before,
+    .paper::after,
+    .hole-extra {
+      content: "";
+      position: absolute;
+      left: 15px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #dfe8cf 0 18%, #2e511e 70%);
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.32), 0 1px 2px rgba(0,0,0,0.15);
+    }
+
+    .paper::before { top: 270px; }
+    .paper::after { top: 815px; }
+    .hole-extra { top: 1285px; }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 30px;
+      align-items: center;
+      margin-bottom: 34px;
+    }
+
+    .headline {
+      font-size: clamp(40px, 7vw, 58px);
+      font-weight: 500;
+      line-height: 0.98;
+      letter-spacing: -0.075em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .intro {
+      margin: 34px auto 0;
+      max-width: 390px;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.72;
+      word-break: keep-all;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .snu-mark {
+      display: block;
+      width: min(330px, 92%);
+      height: auto;
+      margin: 0 auto;
+      filter: saturate(0.9) contrast(1.08) brightness(0.94);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--line);
+      margin: 48px 0 0;
+    }
+
+    .themes {
+      display: grid;
+      gap: 0;
+      margin-top: 0;
+    }
+
+    .theme {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: center;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .theme h2 {
+      margin-bottom: 18px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.055em;
+    }
+
+    .track-list {
+      display: grid;
+      gap: 10px;
+      list-style: none;
+    }
+
+    .track-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 13px;
+      line-height: 1.36;
+      color: var(--muted);
+    }
+
+    .track-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.62em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #4a7037;
+    }
+
+    .track-list strong {
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .music-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 42px;
+      border: 1.5px solid var(--green);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--green);
+      padding: 13px 20px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background 0.22s ease, color 0.22s ease, transform 0.22s ease;
+    }
+
+    .music-link:hover {
+      background: var(--green);
+      color: var(--paper);
+      transform: translateY(-1px);
+    }
+
+    .music-link:active {
+      transform: translateY(0);
+    }
+
+    .footer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      padding-top: 28px;
+      color: var(--ink);
+      font-size: 12px;
+      line-height: 1.8;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .now {
+      min-width: 270px;
+      text-align: right;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .now span {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .now strong {
+      display: block;
+      font-size: 13px;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+        @media (max-width: 760px) {
+      .field {
+        align-items: flex-start;
+        padding: 24px 12px;
+      }
+
+      .paper {
+        min-height: auto;
+        padding: 38px 30px 34px;
+      }
+
+      .paper::before,
+      .paper::after,
+      .hole-extra {
+        left: 12px;
+        width: 12px;
+        height: 12px;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        margin-bottom: 38px;
+      }
+
+      .headline {
+        font-size: clamp(48px, 14vw, 72px);
+      }
+
+      .snu-mark {
+        margin: 0 auto;
+        width: min(340px, 92%);
+      }
+
+      .theme {
+        grid-template-columns: 1fr;
+        gap: 22px;
+        padding: 34px 0;
+      }
+
+      .theme h2 {
+        font-size: 23px;
+      }
+
+      .track-list li {
+        font-size: 15px;
+      }
+
+      .footer {
+        grid-template-columns: 1fr;
+      }
+
+      .now {
+        text-align: left;
+        min-width: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="field">
+    <section class="paper" aria-label="음악이 있는 캠퍼스 QR 음악 페이지">
+      <span class="hole-extra" aria-hidden="true"></span>
+
+      <section class="hero-grid" aria-label="프로젝트 소개">
+        <div>
+          <h1 class="headline">Music<br />Under the<br />Tree</h1>
+          <p class="intro">
+            이 장소를 위해 고른 작은 사운드트랙을 들어보세요. <br />
+            새로고침할 때마다 세 가지 테마의 추천곡이 달라집니다.<br />
+            또는 유튜브 뮤직에서 원하는 노래를 재생하세요.
+          </p>
+        </div>
+
+        <svg class="snu-mark" viewBox="0 0 369.38 481.3" role="img" aria-label="서울대학교 샤 심볼 컷아웃">
+          <defs>
+            <pattern id="treePattern" patternUnits="userSpaceOnUse" width="369.38" height="481.3">
+              <image href="tree-bg.jpg" x="0" y="0" width="369.38" height="481.3" preserveAspectRatio="xMidYMid slice" />
+            </pattern>
+          </defs>
+
+          <path
+            d="M75.18,464.96l-6.72,6.71-2.59,2.57-5.85,6.04c-.47.48-2.34.79-2.95.18L1.68,425.09c-.81-.81-1.18-1.19-1.18-2.12s.33-1.29,1.19-2.15l105.92-105.8,11.66-11.52c3.6-3.56,11.45-12.47,13.45-12.27.91.09,1.31.43,2.07,1.18l11.84,11.63c2.84,2.79,5.53,5.42,8.3,8.19l3.31,3.31,31.62,31.21,11.54,11.49,3.05,3.04,16.29,15.77.04-300.64c0-.99-.11-1.79-.34-2.29s-1.17-.93-2.2-.93l-121.66-.03c-.93,0-1.48-1.25-1.48-2.08l-.02-68.25c0-.95.31-1.6.75-1.95.66-.51,1.14-.33,2.27-.33h204.65s.13,91.73.13,91.73l65.97.07.03,71.75c-.23.91-.67,1.33-1.56,1.58l-61.9.03-.08,20.65h61.08c1.04-.22,2.43.33,2.43,1.53l.04,76.78c-.06,1.57-1.01,2-2.48,2h-61.09s.01,210.85.01,210.85c-.33,1.87-1.13,2.63-2.96,2.63h-96.16s-72.81-72.82-72.81-72.82c-.75-.75-2.1.45-2.4.91-1.68,2.52-3.88,4.05-5.91,6.13l-5.24,5.38-22.21,22.62c-1.92,1.95-3.59,3.62-5.53,5.55l-9.55,9.57c-2.51,2.51-4.81,4.92-7.37,7.48Z"
+            fill="url(#treePattern)"
+          />
+        </svg>
+      </section>
+
+      <div class="divider" aria-hidden="true"></div>
+
+      <section class="themes" aria-label="테마별 추천 트랙">
+        <article class="theme" data-theme="newage">
+          <div>
+            <h2>뉴에이지 / 이지리스닝</h2>
+            <ul class="track-list"></ul>
+          </div>
+          <a class="music-link" href="https://music.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Music</a>
+        </article>
+
+        <article class="theme" data-theme="classicJazz">
+          <div>
+            <h2>클래식 / 재즈</h2>
+            <ul class="track-list"></ul>
+          </div>
+          <a class="music-link" href="https://music.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Music</a>
+        </article>
+
+        <article class="theme" data-theme="popIndie">
+          <div>
+            <h2>팝 / 인디음악</h2>
+            <ul class="track-list"></ul>
+          </div>
+          <a class="music-link" href="https://music.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Music</a>
+        </article>
+      </section>
+
+      <footer class="footer">
+        <div>
+          <p>@ Music Campus</p>
+          <p>W. campus-sound.kr</p>
+          <p>T. scan & listen</p>
+        </div>
+        <div class="now">
+          <span>Selected Track</span>
+          <strong id="nowPlaying">Choose a theme on YouTube Music</strong>
+        </div>
+      </footer>
+    </section>
+
+  </main>
+
+  <script>
+    const trackPools = {
+      newage: [
+        { title: "River Flows in You", artist: "Yiruma", youtubeId: "7maJOI3QMu0" },
+        { title: "Kiss the Rain", artist: "Yiruma", youtubeId: "so6ExplQlaY" },
+        { title: "Song for Sienna", artist: "Brian Crain", youtubeId: "7rT8FA4m3gA" },
+        { title: "Nuvole Bianche", artist: "Ludovico Einaudi", youtubeId: "4VR-6AS0-l4" },
+        { title: "Comptine d’un autre été", artist: "Yann Tiersen", youtubeId: "Nvm76ISxDHI" },
+        { title: "Una Mattina", artist: "Ludovico Einaudi", youtubeId: "j1Ck42-_btY" }
+      ],
+      classicJazz: [
+        { title: "Clair de lune", artist: "Claude Debussy", youtubeId: "CvFH_6DNRCY" },
+        { title: "Air on the G String", artist: "J. S. Bach", youtubeId: "rrVDATvUitA" },
+        { title: "Gymnopédie No. 1", artist: "Erik Satie", youtubeId: "S-Xm7s9eGxU" },
+        { title: "Peace Piece", artist: "Bill Evans", youtubeId: "N62JXEz7LkE" },
+        { title: "Misty", artist: "Erroll Garner", youtubeId: "P_tAU3GM9XI" },
+        { title: "Blue in Green", artist: "Miles Davis", youtubeId: "PoPL7BExSQU" }
+      ],
+      popIndie: [
+        { title: "Can I Call You Tonight?", artist: "Dayglow", youtubeId: "hh1WeQxfCX0" },
+        { title: "Day 1", artist: "HONNE", youtubeId: "hWOB5QYcmh0" },
+        { title: "From The Start", artist: "Laufey", youtubeId: "lSD_L-xic9o" },
+        { title: "Best Part", artist: "Daniel Caesar, H.E.R.", youtubeId: "iKk6_2-AAGc" },
+        { title: "Sweet Disposition", artist: "The Temper Trap", youtubeId: "j9NQFACZYEU" },
+        { title: "Space Song", artist: "Beach House", youtubeId: "RBtlPT23PTM" }
+      ]
+    };
+
+    const themes = document.querySelectorAll(".theme");
+    const nowPlaying = document.querySelector("#nowPlaying");
+
+    function shuffleTracks(tracks) {
+      return [...tracks].sort(() => Math.random() - 0.5);
+    }
+
+    function makeYouTubeMusicUrl(track) {
+      return `https://music.youtube.com/watch?v=${track.youtubeId}`;
+    }
+
+    function renderTheme(themeElement) {
+      const themeName = themeElement.dataset.theme;
+      const trackList = themeElement.querySelector(".track-list");
+      const musicLink = themeElement.querySelector(".music-link");
+      const selectedTracks = shuffleTracks(trackPools[themeName]).slice(0, 3);
+      const firstTrack = selectedTracks[0];
+
+      trackList.innerHTML = selectedTracks
+        .map((track) => `<li><strong>${track.title}</strong> · ${track.artist}</li>`)
+        .join("");
+
+      musicLink.href = makeYouTubeMusicUrl(firstTrack);
+      musicLink.setAttribute("aria-label", `${firstTrack.artist}의 ${firstTrack.title} YouTube Music에서 열기`);
+
+      musicLink.addEventListener("click", () => {
+        nowPlaying.textContent = `${firstTrack.artist} — ${firstTrack.title}`;
+      });
+    }
+
+    themes.forEach(renderTheme);
+  </script>
+</body>
+</html>
